@@ -4,3 +4,7 @@ dist/
 .dev.vars
 *.log
 .DS_Store
+
+# per-workspace lockfiles; the root lockfile is authoritative
+apps/*/package-lock.json
+packages/*/package-lock.json
