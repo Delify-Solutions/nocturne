@@ -15,8 +15,11 @@ jobs:
         with:
           node-version: '22'
 
+      # The committed lockfile is resolved on macOS/arm64, so it pins
+      # @rollup/rollup-darwin-arm64 and omits the linux-x64 optional binary
+      # (npm/cli#4828). Let npm resolve for this platform instead.
       - name: Install
-        run: npm install --no-audit --no-fund
+        run: npm install --no-audit --no-fund --no-package-lock
 
       - name: Typecheck
         run: npm run typecheck
@@ -33,8 +36,11 @@ jobs:
         with:
           node-version: '22'
 
+      # The committed lockfile is resolved on macOS/arm64, so it pins
+      # @rollup/rollup-darwin-arm64 and omits the linux-x64 optional binary
+      # (npm/cli#4828). Let npm resolve for this platform instead.
       - name: Install
-        run: npm install --no-audit --no-fund
+        run: npm install --no-audit --no-fund --no-package-lock
 
       - name: Approve workerd postinstall
         run: npm install-scripts approve workerd esbuild || npm rebuild
