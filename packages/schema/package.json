@@ -1,0 +1,22 @@
+{
+  "name": "@nocturne/schema",
+  "version": "0.1.0",
+  "private": true,
+  "type": "module",
+  "main": "./src/remio/signaling.ts",
+  "exports": {
+    "./signaling": "./src/remio/signaling.ts",
+    "./datachannel": "./src/remio/datachannel.ts"
+  },
+  "scripts": {
+    "generate": "flatc --ts -o src ../../../../analysis/work/repo/schema/signaling.fbs && flatc --ts -o src ../../../../analysis/work/repo/schema/datachannel.fbs",
+    "test": "vitest run"
+  },
+  "dependencies": {
+    "flatbuffers": "^25.9.23"
+  },
+  "devDependencies": {
+    "typescript": "^5.7.3",
+    "vitest": "^3.0.5"
+  }
+}

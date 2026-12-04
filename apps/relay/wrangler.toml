@@ -1,0 +1,18 @@
+name = "nocturne-relay"
+main = "src/index.ts"
+compatibility_date = "2025-01-01"
+
+# One Durable Object per room. The relay's only state is "who is in this room
+# and what generation is their socket", so per-room Durable Objects give that
+# state a single home without a database.
+[durable_objects]
+bindings = [
+  { name = "ROOM", class_name = "Room" }
+]
+
+[[migrations]]
+tag = "v1"
+new_sqlite_classes = ["Room"]
+
+[observability]
+enabled = true

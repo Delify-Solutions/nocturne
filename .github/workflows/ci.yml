@@ -1,0 +1,58 @@
+name: ci
+
+on:
+  push:
+    branches: [main]
+  pull_request:
+
+jobs:
+  test:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+
+      - uses: actions/setup-node@v4
+        with:
+          node-version: '22'
+
+      - name: Install
+        run: npm install --no-audit --no-fund
+
+      - name: Typecheck
+        run: npm run typecheck
+
+      - name: Unit tests
+        run: npm test
+
+  integration:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+
+      - uses: actions/setup-node@v4
+        with:
+          node-version: '22'
+
+      - name: Install
+        run: npm install --no-audit --no-fund
+
+      - name: Approve workerd postinstall
+        run: npm install-scripts approve workerd esbuild || npm rebuild
+
+      - name: Configure dev vars
+        working-directory: apps/relay
+        run: printf 'ALLOW_ANONYMOUS=1\nNOCTURNE_RL_SCALE=100\n' > .dev.vars
+
+      - name: Start relay
+        working-directory: apps/relay
+        run: |
+          npx wrangler dev --local --port 8787 > /tmp/relay.log 2>&1 &
+          for i in $(seq 1 60); do
+            if curl -sf http://localhost:8787/health >/dev/null; then echo "relay up"; break; fi
+            sleep 2
+          done
+          curl -sf http://localhost:8787/health || { cat /tmp/relay.log; exit 1; }
+
+      - name: Integration suite
+        working-directory: apps/relay
+        run: node test/integration.mjs
